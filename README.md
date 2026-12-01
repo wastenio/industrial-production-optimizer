@@ -1,4 +1,17 @@
+<div align="center">
+
 # Industrial Production Optimizer
+
+**Planejamento de produção industrial com Java e Angular**
+
+[Português](README.md) | [English](README.en.md)
+
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.0-6DB33F?logo=springboot)
+![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql)
+
+</div>
 
 Aplicação full stack para controle de produção industrial, permitindo o cadastro de matérias-primas, produtos, composição de produtos e cálculo da melhor combinação de produção com base no estoque disponível.
 
@@ -48,6 +61,28 @@ industrial-production-optimizer/
 │   └── Interface web desenvolvida com Angular
 └── README.md
 ```
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    U[Usuário] --> F[Angular]
+    F -->|HTTP / JSON| C[Spring MVC Controllers]
+    C --> S[Services]
+    S --> R[Spring Data JPA]
+    R --> D[(PostgreSQL)]
+    M[Flyway] --> D
+```
+
+A API separa controllers, serviços, DTOs, entidades e repositórios. A interface possui rotas para dashboard, matérias-primas, produtos e plano de produção.
+
+## Estratégia de otimização
+
+O serviço `ProductionOptimizationService` utiliza busca recursiva de combinações inteiras com poda por viabilidade de estoque. Calcula limites individuais por produto, descarta combinações parciais inviáveis e compara o valor total de venda usando `BigDecimal`. Em caso de empate, prioriza o maior número de unidades. A transação é somente leitura.
+
+Exemplo baseado no teste unitário existente: com 10 unidades de madeira, um produto de R$ 1.000 consome 10 unidades, enquanto outro de R$ 600 consome 5. O plano escolhe duas unidades do segundo produto, totalizando R$ 1.200.
+
+**Limitação:** a busca combinatória pode crescer rapidamente com o número de produtos e quantidades possíveis. Não há benchmark de escala nesta documentação. O objetivo é valor de venda, não lucro líquido.
 
 ## Regras principais
 
@@ -99,7 +134,7 @@ Crie um banco PostgreSQL com o nome:
 industrial_production_optimizer
 ```
 
-Configure o arquivo `backend/src/main/resources/application.properties`:
+Configure localmente `backend/src/main/resources/application-local.properties` (ignorado pelo Git). Não versione senhas reais:
 
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/industrial_production_optimizer
@@ -129,7 +164,7 @@ No Linux ou macOS, execute:
 No Windows, execute:
 
 ```powershell
-mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
 
 A API ficará disponível em <http://localhost:8080>.
@@ -261,7 +296,7 @@ No Linux ou macOS, execute:
 No Windows, execute:
 
 ```powershell
-mvnw.cmd test
+.\mvnw.cmd test
 ```
 
 Os testes validam principalmente:
@@ -278,3 +313,14 @@ Os testes validam principalmente:
 - O cálculo do plano de produção é uma simulação e não altera o estoque das matérias-primas.
 - A exclusão de matérias-primas vinculadas a produtos é bloqueada para manter a integridade dos dados.
 - O backend possui validações de negócio e mensagens de erro em português.
+
+## Verificação e próximos passos
+
+- O teste `ProductionOptimizationServiceTest` contém quatro cenários: cálculo, escolha pelo maior valor de venda, ausência de produtos e estoque insuficiente. A existência dos testes foi verificada por inspeção estática; não foram executados nesta revisão.
+- Frontend: `npm ci`, `npm run build` e `npm test -- --watch=false` (validar no ambiente local).
+- Melhorias propostas: CI para build e testes, benchmark do algoritmo, revisão de segurança e capturas reais da interface. Não são funcionalidades homologadas.
+- Utilize dados fictícios e credenciais locais. A autenticação e a prontidão para produção não foram verificadas.
+
+## Autor
+
+[Wastênio da Silva Rocha](https://github.com/wastenio) · [LinkedIn](https://www.linkedin.com/in/wastenio-da-silva-rocha)
