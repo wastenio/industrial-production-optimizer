@@ -89,7 +89,7 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-On Windows PowerShell, use ` .\\mvnw.cmd spring-boot:run` from the backend directory.
+On Windows PowerShell, use `.\mvnw.cmd spring-boot:run` from the backend directory.
 
 Frontend (separate terminal):
 
@@ -118,7 +118,7 @@ See the [Portuguese README](README.md#exemplo-de-produto) for sample JSON payloa
 
 ## Testing
 
-From the backend directory, run `./mvnw test` (Windows: ` .\\mvnw.cmd test`).
+From the backend directory, run `./mvnw test` (Windows: `.\mvnw.cmd test`).
 
 The inspected `ProductionOptimizationServiceTest` contains four scenarios: successful calculation, highest sales value, no products and insufficient stock. These tests were inspected but not executed during this documentation review.
 
